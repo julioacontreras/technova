@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // Replace with the real address once the pages.dev project name is chosen.
-const SITE = 'https://technova-engineering.netlify.app';
+const SITE = 'https://technova-consult.netlify.app';
 
 export default defineConfig({
   site: SITE,

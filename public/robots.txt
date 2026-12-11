@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://technova-engineering.netlify.app/sitemap-index.xml
+Sitemap: https://technova-consult.netlify.app/sitemap-index.xml

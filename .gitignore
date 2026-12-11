@@ -11,3 +11,6 @@ docs/
 .claude/
 .gemini/
 skills-lock.json
+
+# Local Netlify folder
+.netlify

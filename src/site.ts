@@ -2,7 +2,7 @@
 export const site = {
   name: 'TechNova',
   legalName: 'TechNova IT Consultant FZ-LLC',
-  url: 'https://technova-engineering.netlify.app', // TODO: final netlify.app name
+  url: 'https://technova-consult.netlify.app', // TODO: final netlify.app name
   slogan: 'We build. We modernize. We scale.',
   description:
     'Founder-led software engineering company. We build products, modernize legacy systems and scale software for startups and established businesses.',
