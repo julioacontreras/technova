@@ -1,0 +1,14 @@
+---
+interface Props { tag: string; index: string; status?: string; }
+const { tag, index, status } = Astro.props;
+---
+<div class="hud h-full">
+  <div class="hud-in flex h-full flex-col p-6 sm:p-7">
+    <div class="flex items-center justify-between gap-3">
+      <span class="hud-tag">{tag}</span>
+      <span class="text-xs font-medium tabular-nums tracking-[0.2em] text-slate">{index}</span>
+    </div>
+    <div class="mt-5 flex-1"><slot /></div>
+    {status && <div class="mt-6 flex justify-end"><span class="hud-status">{status}</span></div>}
+  </div>
+</div>

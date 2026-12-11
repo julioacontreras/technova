@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+<Base title="Imprint & privacy" description="Legal information and privacy policy of TechNova IT Consultant FZ-LLC.">
+  <section class="mx-auto max-w-3xl px-5 pt-20">
+    <h1 class="text-4xl font-bold tracking-tight">Imprint &amp; privacy</h1>
+
+    <h2 class="mt-10 text-2xl font-bold">Imprint</h2>
+    <dl class="mt-4 space-y-1 text-slate">
+      <div><dt class="inline font-medium text-midnight">Company: </dt><dd class="inline">{site.legalName}</dd></div>
+      <div><dt class="inline font-medium text-midnight">Contact: </dt><dd class="inline"><a class="text-link underline" href="/contact/">contact form</a></dd></div>
+    </dl>
+
+    <h2 id="privacy" class="mt-12 text-2xl font-bold">Privacy policy</h2>
+    <div class="mt-4 space-y-4 text-slate">
+      <p><strong class="text-midnight">What we collect.</strong> Only what you type in the contact form: name, business email, company, project type, description and optional budget. We use it to reply to your inquiry and nothing else.</p>
+      <p><strong class="text-midnight">Who processes it.</strong> The website is hosted by Netlify, which also receives the contact form and forwards it to our inbox by email.</p>
+      <p><strong class="text-midnight">How long we keep it.</strong> Inquiries that do not lead to a project are deleted after 12 months.</p>
+      <p><strong class="text-midnight">Your rights.</strong> You can ask us to access, correct or delete your data at any time through the <a class="text-link underline" href="/contact/">contact form</a>.</p>
+      <p><strong class="text-midnight">Cookies.</strong> This website does not set cookies.</p>
+    </div>
+  </section>
+</Base>

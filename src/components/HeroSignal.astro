@@ -1,0 +1,103 @@
+---
+// Decorative background: the logo's halftone sphere, rendered in 3D and slowly rotating.
+// Canvas 2D, ~30 fps, paused when off-screen or tab hidden, static frame with reduced motion.
+---
+<canvas id="hero-signal" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+<script>
+  const canvas = document.getElementById('hero-signal') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Dots on latitude rings (like the logo): more dots on rings near the equator.
+    type P = { lat: number; lon: number };
+    const pts: P[] = [];
+    const RINGS = 46;
+    for (let a = 1; a < RINGS; a++) {
+      const lat = -Math.PI / 2 + (a / RINGS) * Math.PI;
+      const n = Math.max(6, Math.round(2 * RINGS * Math.cos(lat)));
+      for (let b = 0; b < n; b++) pts.push({ lat, lon: (b / n) * Math.PI * 2 + (a % 2) * (Math.PI / n) });
+    }
+    // Light comes from the upper left, like the logo.
+    const L = (() => { const v = [-0.55, -0.45, 0.7]; const m = Math.hypot(...v); return v.map((c) => c / m); })();
+    const TILT = 0.38; // axis tilt in radians
+    const cT = Math.cos(TILT), sT = Math.sin(TILT);
+
+    let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
+    // Pointer repulsion ("reverse magnet"): dots near the cursor are pushed away, then ease back.
+    let mx = -9999, my = -9999, sx = -9999, sy = -9999, active = 0, power = 0;
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, w, h);
+      const R = Math.min(w * 0.63, h * 0.705); // 50% larger than the first version
+      const cx = w / 2, cy = h * 0.5;
+      const spin = t * 0.14;
+      const maxDot = (Math.PI * R) / RINGS * 0.46;
+      ctx.fillStyle = '#006CFC';
+      for (const p of pts) {
+        // Sphere point, rotated around its (tilted) vertical axis.
+        const lon = p.lon + spin;
+        const x0 = Math.cos(p.lat) * Math.sin(lon), y0 = Math.sin(p.lat), z0 = Math.cos(p.lat) * Math.cos(lon);
+        const x = x0 * cT - y0 * sT, y = x0 * sT + y0 * cT, z = z0;
+        if (z < -0.05) continue; // far side hidden
+        // Halftone: dot size follows how much the point faces the light.
+        const lit = Math.max(0, x * L[0] + y * L[1] + z * L[2]);
+        const size = maxDot * Math.pow(lit, 0.85) * (0.35 + 0.65 * Math.max(0, z));
+        if (size < 0.35) continue;
+        ctx.globalAlpha = 0.14 + 0.3 * lit;
+        let px = cx + x * R, py = cy + y * R;
+        if (power > 0.002) {
+          const ddx = px - sx, ddy = py - sy, d = Math.hypot(ddx, ddy), reach = Math.max(90, R * 0.32);
+          if (d < reach) {
+            const f = 1 - d / reach, push = f * f * reach * 0.55 * power;
+            px += (ddx / (d || 1)) * push; py += (ddy / (d || 1)) * push;
+          }
+        }
+        ctx.beginPath(); ctx.ellipse(px, py, size * (0.4 + 0.6 * Math.max(0, z)), size, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // Soft calm zone behind the text so it stays easy to read.
+      const dark = document.documentElement.classList.contains('dark');
+      const rgb = dark ? '11,18,32' : '248,250,252';
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.95);
+      g.addColorStop(0, `rgba(${rgb},0.78)`); g.addColorStop(0.6, `rgba(${rgb},0.45)`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    };
+
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      // 60 fps while the cursor is interacting, 30 fps otherwise.
+      if (now - last < (power > 0.002 || active ? 14 : 33)) return;
+      last = now;
+      sx += (mx - sx) * 0.22; sy += (my - sy) * 0.22;
+      power += (active - power) * 0.12;
+      draw(now / 1000);
+    };
+    const start = () => { if (!raf && !reduce && visible && !document.hidden) raf = requestAnimationFrame(loop); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    resize(); draw(1);
+    new ResizeObserver(() => { resize(); draw(last / 1000 || 1); }).observe(canvas);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    window.addEventListener('themechange', () => draw(last / 1000 || 1));
+    if (!reduce) {
+      const host = canvas.parentElement!;
+      host.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return; // no hover on touch screens
+        const r = canvas.getBoundingClientRect();
+        mx = e.clientX - r.left; my = e.clientY - r.top;
+        if (!active) { sx = mx; sy = my; }
+        active = 1;
+      });
+      host.addEventListener('pointerleave', () => { active = 0; });
+    }
+    start();
+  }
+</script>

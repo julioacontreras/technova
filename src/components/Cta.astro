@@ -1,0 +1,8 @@
+---
+interface Props { href?: string; variant?: 'primary' | 'secondary'; }
+const { href = '/contact/', variant = 'primary' } = Astro.props;
+const cls = variant === 'primary'
+  ? 'bg-brand text-white hover:bg-brand-dark'
+  : 'border border-rule bg-surface text-midnight hover:border-midnight';
+---
+<a href={href} class={`inline-block rounded-full px-7 py-3.5 text-sm font-semibold transition-colors ${cls}`}><slot /></a>

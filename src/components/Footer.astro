@@ -1,0 +1,27 @@
+---
+import { site } from '../site';
+---
+<footer class="mt-24 border-t border-transparent bg-ink text-slate-300 dark:border-rule">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-3">
+    <div>
+      <img class="dark:hidden" src="/logo-light.svg" alt="TechNova" width="156" height="44" /><img class="hidden dark:block" src="/logo-white.svg" alt="TechNova" width="156" height="44" />
+      <p class="mt-2 text-sm">{site.slogan}</p>
+      <p class="mt-4 text-xs text-slate-400">{site.legalName}</p>
+    </div>
+    <nav aria-label="Footer" class="text-sm">
+      <p class="font-medium text-white">Company</p>
+      <ul class="mt-3 space-y-2">
+        <li><a class="hover:text-white" href="/assessment/">Codebase Assessment</a></li>
+        <li><a class="hover:text-white" href="/contact/">Contact</a></li>
+        <li><a class="hover:text-white" href="/legal/">Imprint &amp; privacy</a></li>
+      </ul>
+    </nav>
+    <div class="text-sm">
+      <p class="font-medium text-white">Elsewhere</p>
+      <ul class="mt-3 space-y-2">
+        <li><a class="hover:text-white" href={site.linkedinCompany} rel="noopener">LinkedIn</a></li>
+        <li><a class="hover:text-white" href={site.github} rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
